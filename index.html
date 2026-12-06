@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Netflix</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Cpath d='M9 4h5l5 15V4h4v24h-5l-5-15v15H9V4z' fill='%23E50914'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            netflix: {
+              red: '#E50914',
+              redHover: '#F40612',
+              black: '#141414',
+              dark: '#181818',
+              card: '#222222',
+              gray: '#808080',
+              lightGray: '#B3B3B3',
+            }
+          },
+          fontFamily: {
+            sans: ['"Netflix Sans"', '"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles/custom.css" />
+</head>
+<body class="bg-[#141414] text-white font-sans antialiased selection:bg-[#E50914] selection:text-white overflow-x-hidden">
+
+  <!-- ===================== MAIN BROWSE SHELL ===================== -->
+  <div id="app-shell" class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header id="navbar" class="fixed top-0 inset-x-0 z-40 transition-colors duration-300 navbar-gradient">
+      <div class="px-4 sm:px-8 lg:px-14 h-16 md:h-[68px] flex items-center justify-between gap-4">
+        <!-- Left: Logo + Nav Links -->
+        <div class="flex items-center gap-6 lg:gap-9">
+          <button id="brand-logo-btn" aria-label="Netflix Home" class="focus:outline-none flex-shrink-0 group">
+            <!-- Authentic Netflix SVG Wordmark -->
+            <svg class="h-6 sm:h-7 w-auto fill-[#E50914] transition-transform duration-200 group-hover:scale-[1.02]" viewBox="0 0 111 30" aria-hidden="true">
+              <path d="M105.062 14.28L111 30c-1.75-.25-3.499-.563-5.28-.845l-3.345-8.686-3.437 7.969c-1.687-.282-3.344-.376-5.031-.595l6.031-13.75L94.468 0h5.063l3.062 7.874L105.875 0h5.124l-5.937 14.28zM90.47 0h-4.594v27.25c1.5.094 3.062.156 4.594.343V0zm-8.563 26.937c-4.187-.281-8.375-.53-12.656-.625V0h4.687v21.875c2.688.062 5.375.28 7.969.405v4.657zM64.25 10.657v4.687h-6.406V26H53.22V0h13.125v4.687h-8.5v5.97h6.406zm-18.906-5.97V26.25c-1.563 0-3.156 0-4.688.062V4.687h-4.844V0h14.406v4.687h-4.874zM30.75 15.593c-2.062 0-4.5 0-6.25.095v6.968c2.75-.188 5.5-.406 8.281-.5v4.5l-12.968 1.032V0H32.78v4.687H24.5V11c1.813 0 4.594-.094 6.25-.094v4.688zM4.78 12.968v16.375C3.094 29.531 1.593 29.75 0 30V0h4.469l6.093 17.032V0h4.688v28.062c-1.656.282-3.344.376-5.125.625L4.78 12.968z"/>
+            </svg>
+          </button>
+
+          <!-- Desktop Nav Links -->
+          <nav id="desktop-nav" class="hidden md:flex items-center gap-5 text-[14px]">
+            <button data-nav="home" class="nav-link font-semibold text-white transition-colors hover:text-gray-300">Home</button>
+            <button data-nav="tv" class="nav-link text-[#e5e5e5] transition-colors hover:text-gray-300">TV Shows</button>
+            <button data-nav="movies" class="nav-link text-[#e5e5e5] transition-colors hover:text-gray-300">Movies</button>
+            <button data-nav="new" class="nav-link text-[#e5e5e5] transition-colors hover:text-gray-300">New &amp; Popular</button>
+            <button data-nav="mylist" class="nav-link text-[#e5e5e5] transition-colors hover:text-gray-300 flex items-center gap-1.5">
+              My List
+              <span id="mylist-badge" class="hidden text-[11px] bg-[#E50914] text-white px-1.5 py-0.2 rounded-full font-bold">0</span>
+            </button>
+          </nav>
+
+          <!-- Mobile Browse Dropdown -->
+          <div class="relative md:hidden">
+            <button id="mobile-browse-btn" class="flex items-center gap-1 text-sm font-semibold text-white">
+              <span id="mobile-browse-label">Browse</span>
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+            </button>
+            <div id="mobile-browse-menu" class="hidden absolute left-0 top-9 w-48 bg-black/95 border border-white/15 rounded shadow-2xl py-2 text-center text-sm z-50">
+              <button data-nav="home" class="mobile-nav-link block w-full py-2.5 hover:bg-white/10 font-semibold">Home</button>
+              <button data-nav="tv" class="mobile-nav-link block w-full py-2.5 hover:bg-white/10 text-gray-300">TV Shows</button>
+              <button data-nav="movies" class="mobile-nav-link block w-full py-2.5 hover:bg-white/10 text-gray-300">Movies</button>
+              <button data-nav="new" class="mobile-nav-link block w-full py-2.5 hover:bg-white/10 text-gray-300">New &amp; Popular</button>
+              <button data-nav="mylist" class="mobile-nav-link block w-full py-2.5 hover:bg-white/10 text-gray-300">My List</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Search, Kids, Notifications, Profile -->
+        <div class="flex items-center gap-3 sm:gap-5">
+          <!-- Expandable Search Bar -->
+          <div id="search-wrapper" class="relative flex items-center">
+            <button id="search-toggle-btn" aria-label="Search" class="p-1.5 text-white hover:text-gray-300 transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7.5" />
+                <path stroke-linecap="round" d="M20 20l-4.35-4.35" />
+              </svg>
+            </button>
+            <div id="search-input-box" class="hidden items-center bg-black/90 border border-white/80 px-2.5 py-1 w-44 sm:w-64 transition-all">
+              <svg class="w-4 h-4 text-gray-300 mr-2 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7.5" />
+                <path stroke-linecap="round" d="M20 20l-4.35-4.35" />
+              </svg>
+              <input id="search-input" type="text" placeholder="Titles, people, genres" class="bg-transparent text-sm text-white placeholder-gray-400 focus:outline-none w-full" />
+              <button id="search-clear-btn" aria-label="Clear search" class="hidden text-gray-400 hover:text-white ml-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button id="kids-mode-btn" class="hidden sm:inline-block text-[14px] text-[#e5e5e5] hover:text-white transition-colors">Kids</button>
+
+          <!-- Notifications Dropdown -->
+          <div class="relative">
+            <button id="notif-btn" aria-label="Notifications" class="relative p-1.5 text-white hover:text-gray-300 transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+              </svg>
+              <span id="notif-dot" class="absolute top-1 right-1 w-2 h-2 bg-[#E50914] rounded-full"></span>
+            </button>
+            <div id="notif-dropdown" class="hidden absolute right-0 top-11 w-80 sm:w-96 bg-black/95 border border-white/15 border-t-2 border-t-white shadow-2xl z-50 max-h-[420px] overflow-y-auto">
+              <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">July 2021 Highlights</span>
+                <span class="text-[11px] text-[#E50914] font-semibold">New Arrivals</span>
+              </div>
+              <div id="notif-list" class="divide-y divide-white/10"></div>
+            </div>
+          </div>
+
+          <!-- Profile Menu -->
+          <div class="relative">
+            <button id="profile-menu-btn" class="flex items-center gap-1.5 group focus:outline-none">
+              <div id="current-profile-avatar" class="w-8 h-8 rounded overflow-hidden ring-1 ring-white/20"></div>
+              <svg class="w-4 h-4 text-white transition-transform duration-200 group-hover:rotate-180 hidden sm:block" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+              </svg>
+            </button>
+
+            <div id="profile-dropdown" class="hidden absolute right-0 top-11 w-56 bg-black/95 border border-white/15 shadow-2xl py-2 z-50 text-[13px]">
+              <div id="profile-switcher-list" class="space-y-1 pb-2 border-b border-white/15"></div>
+              <button id="open-profile-gate-btn" class="w-full text-left px-4 py-2 hover:underline text-gray-200 flex items-center gap-2.5 mt-1">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                Switch / Manage Profiles
+              </button>
+              <button id="open-landing-btn" class="w-full text-left px-4 py-2 hover:underline text-gray-200 border-t border-white/15 mt-1 pt-2.5">
+                Sign out of Netflix
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="flex-1">
+      <!-- Category Filter Header (shown on TV Shows / Movies / New & Popular / My List) -->
+      <section id="sub-header" class="hidden pt-20 sm:pt-24 px-4 sm:px-8 lg:px-14 pb-2 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4 sm:gap-7">
+          <h1 id="sub-header-title" class="text-2xl sm:text-3xl font-bold tracking-tight">TV Shows</h1>
+          <div id="genre-filter-wrapper" class="relative hidden">
+            <select id="genre-filter-select" aria-label="Filter by genre" class="bg-black/90 border border-white/60 text-white text-sm font-medium px-3 py-1.5 pr-8 rounded-none focus:outline-none hover:bg-white/10 cursor-pointer">
+              <option value="all">Genres</option>
+            </select>
+          </div>
+        </div>
+        <p id="sub-header-subtitle" class="text-xs sm:text-sm text-gray-400"></p>
+      </section>
+
+      <!-- Hero Billboard (shown on Home, TV Shows, Movies) -->
+      <section id="hero-section" class="relative w-full h-[78vh] min-h-[520px] max-h-[820px] overflow-hidden select-none">
+        <!-- Backdrop Image -->
+        <img id="hero-backdrop" src="" alt="" class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700" />
+        <!-- Vignette Overlays -->
+        <div class="hero-vignette-left absolute inset-0"></div>
+        <div class="hero-vignette-bottom absolute inset-0"></div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 h-full flex flex-col justify-end pb-24 sm:pb-32 lg:pb-36 px-4 sm:px-8 lg:px-14 max-w-3xl">
+          <!-- N SERIES / FILM Badge -->
+          <div id="hero-badge" class="flex items-center gap-2 mb-2.5">
+            <span class="inline-flex items-center justify-center w-5 h-5 font-black text-lg text-[#E50914] leading-none">N</span>
+            <span id="hero-type-label" class="text-xs font-bold tracking-[0.28em] uppercase text-gray-200">SERIES</span>
+          </div>
+
+          <!-- Title -->
+          <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.03] drop-shadow-2xl mb-3"></h1>
+
+          <!-- Top 10 / Match Metadata -->
+          <div id="hero-meta" class="flex flex-wrap items-center gap-2.5 text-sm font-semibold mb-3"></div>
+
+          <!-- Synopsis -->
+          <p id="hero-synopsis" class="text-sm sm:text-base lg:text-[17px] text-gray-100 leading-snug line-clamp-3 drop-shadow mb-6 max-w-xl"></p>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="hero-play-btn" class="inline-flex items-center gap-2.5 bg-white hover:bg-white/85 text-black font-bold px-5 sm:px-7 py-2 sm:py-2.5 rounded text-sm sm:text-base transition cursor-pointer shadow-lg">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6 fill-current" viewBox="0 0 24 24"><path d="M6 4l15 8-15 8V4z"/></svg>
+              <span>Play</span>
+            </button>
+
+            <button id="hero-info-btn" class="inline-flex items-center gap-2.5 bg-[#6d6d6e]/70 hover:bg-[#6d6d6e]/50 text-white font-bold px-5 sm:px-7 py-2 sm:py-2.5 rounded text-sm sm:text-base backdrop-blur-sm transition cursor-pointer">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path stroke-linecap="round" d="M12 11v5m0-8h.01"/>
+              </svg>
+              <span>More Info</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Hero Controls: Featured Switcher + Mute + Maturity Pill -->
+        <div class="absolute right-0 bottom-24 sm:bottom-32 lg:bottom-36 z-20 flex items-center gap-3">
+          <button id="hero-next-btn" title="Next Featured Title" class="w-9 h-9 rounded-full border border-white/60 bg-black/40 hover:bg-white/20 flex items-center justify-center transition" aria-label="Next featured title">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button id="hero-mute-btn" title="Toggle Audio Preview" class="w-9 h-9 rounded-full border border-white/60 bg-black/40 hover:bg-white/20 flex items-center justify-center transition" aria-label="Toggle Mute">
+            <svg id="hero-mute-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+            </svg>
+          </button>
+          <div id="hero-maturity-pill" class="bg-[#333333]/80 border-l-[3px] border-white/80 pl-3 pr-6 sm:pr-10 py-1.5 text-sm font-medium text-gray-100">
+            TV-14
+          </div>
+        </div>
+      </section>
+
+      <!-- Rows Container -->
+      <section id="rows-container" class="relative z-20 -mt-14 sm:-mt-20 space-y-8 sm:space-y-11 pb-16"></section>
+
+      <!-- Grid Container (for Search, My List, Genre Filter) -->
+      <section id="grid-container" class="hidden pt-24 px-4 sm:px-8 lg:px-14 pb-20 min-h-[60vh]">
+        <div class="flex items-center justify-between mb-6">
+          <h2 id="grid-heading" class="text-xl sm:text-2xl font-bold text-gray-100"></h2>
+          <span id="grid-count" class="text-sm text-gray-400"></span>
+        </div>
+        <div id="grid-items" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-8"></div>
+        <div id="grid-empty" class="hidden py-20 text-center">
+          <p class="text-lg text-gray-400 mb-4" id="grid-empty-msg">No titles found.</p>
+          <button id="grid-reset-btn" class="px-5 py-2 bg-[#E50914] hover:bg-[#F40612] text-white text-sm font-semibold rounded">Browse Home</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Authentic Netflix Footer -->
+    <footer class="max-w-5xl mx-auto w-full px-6 sm:px-8 py-12 text-[#808080] text-[13px]">
+      <div class="flex items-center gap-6 mb-6 text-white">
+        <a href="#footer" class="hover:text-gray-300" aria-label="Facebook">
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg>
+        </a>
+        <a href="#footer" class="hover:text-gray-300" aria-label="Instagram">
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0122 7.75v8.5A5.75 5.75 0 0116.25 22h-8.5A5.75 5.75 0 012 16.25v-8.5A5.75 5.75 0 017.75 2zm0 2A3.75 3.75 0 004 7.75v8.5A3.75 3.75 0 007.75 20h8.5A3.75 3.75 0 0020 16.25v-8.5A3.75 3.75 0 0016.25 4h-8.5zM12 7a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm5.25-2.5a1 1 0 110 2 1 1 0 010-2z"/></svg>
+        </a>
+        <a href="#footer" class="hover:text-gray-300" aria-label="Twitter">
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 01-1.93.07 4.28 4.28 0 004 2.98 8.52 8.52 0 01-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/></svg>
+        </a>
+        <a href="#footer" class="hover:text-gray-300" aria-label="YouTube">
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M21.58 7.19a2.75 2.75 0 00-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46A2.75 2.75 0 002.42 7.2 28.6 28.6 0 002 12a28.6 28.6 0 00.42 4.81 2.75 2.75 0 001.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 001.94-1.95A28.6 28.6 0 0022 12a28.6 28.6 0 00-.42-4.81zM10 15V9l5.2 3L10 15z"/></svg>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <a href="#footer" class="hover:underline">Audio and Subtitles</a>
+        <a href="#footer" class="hover:underline">Audio Description</a>
+        <a href="#footer" class="hover:underline">Help Center</a>
+        <a href="#footer" class="hover:underline">Gift Cards</a>
+        <a href="#footer" class="hover:underline">Media Center</a>
+        <a href="#footer" class="hover:underline">Investor Relations</a>
+        <a href="#footer" class="hover:underline">Jobs</a>
+        <a href="#footer" class="hover:underline">Terms of Use</a>
+        <a href="#footer" class="hover:underline">Privacy</a>
+        <a href="#footer" class="hover:underline">Legal Notices</a>
+        <a href="#footer" class="hover:underline">Cookie Preferences</a>
+        <a href="#footer" class="hover:underline">Corporate Information</a>
+      </div>
+      <button class="border border-[#808080] px-2.5 py-1.5 hover:text-white transition mb-5">Service Code</button>
+      <p class="text-[11px] text-[#808080]">© 1997-2021 Netflix, Inc. (July 2021 UI Edition)</p>
+    </footer>
+  </div>
+
+  <!-- ===================== TITLE DETAIL MODAL ===================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-[2px] px-3 sm:px-6 py-8">
+    <div id="detail-modal-card" class="relative max-w-4xl mx-auto bg-[#181818] rounded-md overflow-hidden shadow-2xl border border-white/10 animate-modal-in">
+      <!-- Close Button -->
+      <button id="detail-close-btn" aria-label="Close modal" class="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-[#181818] hover:bg-[#2a2a2a] text-white flex items-center justify-center border border-white/20 transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <!-- Modal Hero Banner -->
+      <div class="relative h-64 sm:h-96 w-full overflow-hidden">
+        <img id="modal-backdrop" src="" alt="" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#181818] via-[#181818]/30 to-transparent"></div>
+        <div class="absolute bottom-6 left-6 right-6 sm:left-10 sm:right-10">
+          <div id="modal-n-badge" class="flex items-center gap-1.5 mb-1.5">
+            <span class="font-black text-base text-[#E50914]">N</span>
+            <span id="modal-type-label" class="text-[11px] font-bold tracking-[0.25em] uppercase text-gray-200">SERIES</span>
+          </div>
+          <h2 id="modal-title" class="text-2xl sm:text-4xl font-black tracking-tight mb-4 drop-shadow-lg"></h2>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="modal-play-btn" class="inline-flex items-center gap-2 bg-white hover:bg-white/85 text-black font-bold px-6 py-2 rounded text-sm sm:text-base transition cursor-pointer">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 4l15 8-15 8V4z"/></svg>
+              Play
+            </button>
+            <button id="modal-mylist-btn" title="Add to My List" class="w-10 h-10 rounded-full border-2 border-gray-400 hover:border-white bg-black/40 flex items-center justify-center text-white transition cursor-pointer"></button>
+            <button id="modal-like-btn" title="I like this" class="w-10 h-10 rounded-full border-2 border-gray-400 hover:border-white bg-black/40 flex items-center justify-center text-white transition cursor-pointer"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Body Info -->
+      <div class="px-6 sm:px-10 pb-10 pt-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div class="md:col-span-2 space-y-3">
+            <div id="modal-meta-row" class="flex flex-wrap items-center gap-2.5 text-sm"></div>
+            <p id="modal-synopsis" class="text-sm sm:text-[15px] text-gray-200 leading-relaxed"></p>
+          </div>
+          <div class="space-y-2.5 text-xs sm:text-[13px] text-gray-300">
+            <p><span class="text-[#777]">Cast: </span><span id="modal-cast"></span></p>
+            <p><span class="text-[#777]">Genres: </span><span id="modal-genres"></span></p>
+            <p><span class="text-[#777]">This title is: </span><span id="modal-tags"></span></p>
+          </div>
+        </div>
+
+        <!-- Episodes Section (for Series) -->
+        <div id="modal-episodes-section" class="hidden border-t border-white/10 pt-6 mb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg sm:text-xl font-bold">Episodes</h3>
+            <select id="modal-season-select" aria-label="Select Season" class="bg-[#242424] border border-white/30 text-white text-sm font-semibold px-3 py-1.5 rounded focus:outline-none cursor-pointer"></select>
+          </div>
+          <div id="modal-episodes-list" class="divide-y divide-white/10"></div>
+        </div>
+
+        <!-- More Like This Section -->
+        <div class="border-t border-white/10 pt-6">
+          <h3 class="text-lg sm:text-xl font-bold mb-4">More Like This</h3>
+          <div id="modal-similar-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== VIDEO PLAYER OVERLAY ===================== -->
+  <div id="player-modal" class="hidden fixed inset-0 z-[60] bg-black flex flex-col justify-between select-none">
+    <!-- Top Player Bar -->
+    <div class="relative z-20 flex items-center justify-between px-5 sm:px-8 py-5 bg-gradient-to-b from-black/85 to-transparent">
+      <button id="player-back-btn" class="inline-flex items-center gap-2 text-white hover:text-gray-300 transition cursor-pointer">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        <span class="text-sm font-semibold hidden sm:inline">Back to Browse</span>
+      </button>
+      <div class="text-center">
+        <p id="player-title" class="text-sm sm:text-base font-bold text-white"></p>
+        <p id="player-subtitle" class="text-xs text-gray-300"></p>
+      </div>
+      <div class="w-16 text-right">
+        <span class="text-[11px] font-bold px-2 py-0.5 border border-white/40 rounded text-gray-200">HD</span>
+      </div>
+    </div>
+
+    <!-- Center Simulated Cinematic Canvas Stage -->
+    <div id="player-stage" class="relative flex-1 flex items-center justify-center overflow-hidden">
+      <canvas id="player-canvas" class="absolute inset-0 w-full h-full"></canvas>
+      <div class="relative z-10 text-center px-6 pointer-events-none">
+        <div id="player-center-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded bg-black/50 border border-white/15 text-xs tracking-widest uppercase text-gray-200 mb-3">
+          <span class="w-2 h-2 rounded-full bg-[#E50914] animate-pulse"></span>
+          <span id="player-status-text">Now Playing</span>
+        </div>
+        <h2 id="player-stage-title" class="text-3xl sm:text-5xl font-black tracking-tight drop-shadow-2xl"></h2>
+        <p id="player-stage-ep" class="text-sm sm:text-base text-gray-300 mt-2"></p>
+      </div>
+
+      <!-- Skip Intro Button -->
+      <button id="player-skip-intro-btn" class="hidden absolute right-6 sm:right-12 bottom-6 z-20 bg-black/75 hover:bg-white hover:text-black border border-white/80 text-white font-semibold px-5 py-2 rounded text-sm transition cursor-pointer">
+        Skip Intro
+      </button>
+    </div>
+
+    <!-- Bottom Player Controls -->
+    <div class="relative z-20 px-5 sm:px-8 pb-6 pt-8 bg-gradient-to-t from-black/95 via-black/70 to-transparent space-y-3">
+      <!-- Progress Scrub Bar -->
+      <div class="flex items-center gap-3">
+        <input id="player-seek" type="range" min="0" max="100" value="12" aria-label="Seek video" class="w-full accent-[#E50914] cursor-pointer h-1.5 bg-white/30 rounded-lg" />
+        <span id="player-time" class="text-xs font-mono text-gray-200 w-24 text-right">05:14 / 42:00</span>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4 sm:gap-6">
+          <button id="player-playpause-btn" aria-label="Play or Pause" class="text-white hover:scale-110 transition cursor-pointer">
+            <svg id="player-play-icon" class="hidden w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M6 4l15 8-15 8V4z"/></svg>
+            <svg id="player-pause-icon" class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <button id="player-rw-btn" title="Rewind 10s" class="text-white hover:text-gray-300 text-xs font-bold border border-white/40 rounded-full w-9 h-9 flex items-center justify-center cursor-pointer">-10</button>
+          <button id="player-ff-btn" title="Forward 10s" class="text-white hover:text-gray-300 text-xs font-bold border border-white/40 rounded-full w-9 h-9 flex items-center justify-center cursor-pointer">+10</button>
+          <div class="hidden sm:flex items-center gap-2">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 010 7.07m2.83-9.9a9 9 0 010 12.73"/></svg>
+            <input id="player-volume" type="range" min="0" max="100" value="75" aria-label="Volume" class="w-20 accent-[#E50914] cursor-pointer h-1" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button id="player-next-ep-btn" class="hidden text-xs sm:text-sm font-semibold text-white hover:text-gray-300 border border-white/40 px-3 py-1.5 rounded cursor-pointer">Next Episode →</button>
+          <button id="player-fullscreen-btn" aria-label="Toggle Fullscreen" class="text-white hover:text-gray-300 cursor-pointer">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4m12-4v4h-4"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== WHO'S WATCHING? PROFILE GATE ===================== -->
+  <div id="profile-gate" class="hidden fixed inset-0 z-[70] bg-[#141414] flex flex-col items-center justify-center px-6">
+    <div class="absolute top-5 left-6 sm:left-12">
+      <svg class="h-6 sm:h-7 w-auto fill-[#E50914]" viewBox="0 0 111 30">
+        <path d="M105.062 14.28L111 30c-1.75-.25-3.499-.563-5.28-.845l-3.345-8.686-3.437 7.969c-1.687-.282-3.344-.376-5.031-.595l6.031-13.75L94.468 0h5.063l3.062 7.874L105.875 0h5.124l-5.937 14.28zM90.47 0h-4.594v27.25c1.5.094 3.062.156 4.594.343V0zm-8.563 26.937c-4.187-.281-8.375-.53-12.656-.625V0h4.687v21.875c2.688.062 5.375.28 7.969.405v4.657zM64.25 10.657v4.687h-6.406V26H53.22V0h13.125v4.687h-8.5v5.97h6.406zm-18.906-5.97V26.25c-1.563 0-3.156 0-4.688.062V4.687h-4.844V0h14.406v4.687h-4.874zM30.75 15.593c-2.062 0-4.5 0-6.25.095v6.968c2.75-.188 5.5-.406 8.281-.5v4.5l-12.968 1.032V0H32.78v4.687H24.5V11c1.813 0 4.594-.094 6.25-.094v4.688zM4.78 12.968v16.375C3.094 29.531 1.593 29.75 0 30V0h4.469l6.093 17.032V0h4.688v28.062c-1.656.282-3.344.376-5.125.625L4.78 12.968z"/>
+      </svg>
+    </div>
+    <h1 class="text-3xl sm:text-5xl font-medium text-white mb-8 sm:mb-10 tracking-tight text-center">Who's watching?</h1>
+    <div id="profile-gate-grid" class="flex flex-wrap items-center justify-center gap-6 sm:gap-8 mb-10"></div>
+    <button id="profile-gate-close-btn" class="border border-[#808080] text-[#808080] hover:border-white hover:text-white px-6 py-2 tracking-widest uppercase text-sm font-medium transition cursor-pointer">
+      Done
+    </button>
+  </div>
+
+  <!-- ===================== JULY 2021 LANDING PAGE OVERLAY ===================== -->
+  <div id="landing-overlay" class="hidden fixed inset-0 z-[80] bg-black overflow-y-auto">
+    <div class="relative min-h-screen flex flex-col">
+      <!-- Background Collage -->
+      <div id="landing-bg" class="absolute inset-0 bg-cover bg-center opacity-50"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-black/90"></div>
+
+      <!-- Landing Header -->
+      <div class="relative z-10 flex items-center justify-between px-6 sm:px-14 py-6">
+        <svg class="h-7 sm:h-10 w-auto fill-[#E50914]" viewBox="0 0 111 30">
+          <path d="M105.062 14.28L111 30c-1.75-.25-3.499-.563-5.28-.845l-3.345-8.686-3.437 7.969c-1.687-.282-3.344-.376-5.031-.595l6.031-13.75L94.468 0h5.063l3.062 7.874L105.875 0h5.124l-5.937 14.28zM90.47 0h-4.594v27.25c1.5.094 3.062.156 4.594.343V0zm-8.563 26.937c-4.187-.281-8.375-.53-12.656-.625V0h4.687v21.875c2.688.062 5.375.28 7.969.405v4.657zM64.25 10.657v4.687h-6.406V26H53.22V0h13.125v4.687h-8.5v5.97h6.406zm-18.906-5.97V26.25c-1.563 0-3.156 0-4.688.062V4.687h-4.844V0h14.406v4.687h-4.874zM30.75 15.593c-2.062 0-4.5 0-6.25.095v6.968c2.75-.188 5.5-.406 8.281-.5v4.5l-12.968 1.032V0H32.78v4.687H24.5V11c1.813 0 4.594-.094 6.25-.094v4.688zM4.78 12.968v16.375C3.094 29.531 1.593 29.75 0 30V0h4.469l6.093 17.032V0h4.688v28.062c-1.656.282-3.344.376-5.125.625L4.78 12.968z"/>
+        </svg>
+        <button id="landing-signin-btn" class="bg-[#E50914] hover:bg-[#F40612] text-white font-semibold px-4 py-1.5 rounded text-sm transition cursor-pointer">
+          Sign In
+        </button>
+      </div>
+
+      <!-- Landing Hero Copy -->
+      <div class="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6 py-16 max-w-3xl mx-auto">
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-4">Unlimited movies, TV shows, and more.</h1>
+        <p class="text-lg sm:text-2xl font-normal mb-6">Watch anywhere. Cancel anytime.</p>
+        <p class="text-base sm:text-lg mb-5">Ready to watch? Enter your email to create or restart your membership.</p>
+        <form id="landing-form" class="w-full max-w-xl flex flex-col sm:flex-row gap-2 sm:gap-0">
+          <input id="landing-email" type="email" required placeholder="Email address" value="alex@netflix-demo.local" class="flex-1 bg-white text-black px-4 py-3.5 sm:py-4 text-base focus:outline-none rounded-sm sm:rounded-r-none" />
+          <button type="submit" class="bg-[#E50914] hover:bg-[#F40612] text-white text-lg sm:text-2xl font-medium px-6 py-3.5 sm:py-4 rounded-sm sm:rounded-l-none inline-flex items-center justify-center gap-2 transition cursor-pointer">
+            <span>Get Started</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] bg-[#222] border border-white/20 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-2xl"></div>
+
+  <!-- Scripts -->
+  <script src="js/artwork.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
