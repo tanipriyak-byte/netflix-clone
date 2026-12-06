@@ -2,6 +2,9 @@
 
 An interactive **Netflix (July 2021)** web clone built with **HTML5**, **Tailwind CSS**, and **Vanilla JavaScript** that dynamically populates rows, hero billboards, Top 10 rankings, search results, modals, and a simulated video player.
 
+## Live Demo
+- **GitHub Pages**: [https://tanipriyak-byte.github.io/netflix-clone/](https://tanipriyak-byte.github.io/netflix-clone/)
+
 ## Features
 - **July 2021 Catalog**: Authentic lineup of titles streaming up to July 2021 (*Fear Street* Trilogy, *Outer Banks* S2, *Never Have I Ever* S2, *Atypical* S4, *Lupin* Part 2, *Sweet Tooth*, *Shadow and Bone*, *Gunpowder Milkshake*, *Blood Red Sky*, *Stranger Things*, *The Witcher*, *Money Heist*, *The Queen’s Gambit*, and more).
 - **Dynamic UI & Carousels**: Hero billboard switcher, horizontal carousels with smooth chevron scrolling, *Continue Watching* progress bars, *Top 10 in the U.S. Today* with outlined rank numerals, and *Netflix Originals* vertical posters.
